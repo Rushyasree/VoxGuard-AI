@@ -81,7 +81,7 @@ export const CallAuditsPage: React.FC<CallAuditsPageProps> = ({
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-[#181C19]">Call Audits</h1>
           <p className="mt-1 text-[13.5px] text-[#646B65]">
-            Submit conversations for verification and inspect persisted backend audit records
+            Submit synthetic conversations for verification and inspect persisted backend audit records
           </p>
         </div>
 

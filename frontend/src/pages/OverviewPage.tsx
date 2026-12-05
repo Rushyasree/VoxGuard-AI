@@ -254,7 +254,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div>
             <h2 className="text-[14.5px] font-semibold text-[#181C19]">Recent audit activity</h2>
             <p className="mt-0.5 text-[12px] text-[#646B65]">
-              Most recent persisted evaluations returned by <code className="font-mono">/api/v1/audits</code>
+              Persisted evaluation &amp; synthetic audit records returned by{' '}
+              <code className="font-mono">/api/v1/audits</code>
             </p>
           </div>
           <button

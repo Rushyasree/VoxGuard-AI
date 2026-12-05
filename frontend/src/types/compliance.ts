@@ -175,14 +175,3 @@ export interface ApiErrorBody {
     details?: unknown;
   };
 }
-
-export interface WorkspaceSettings {
-  workspaceName: string;
-  environment: string;
-  strictInvariantMode: boolean;
-  autoMaskPii: boolean;
-  latencyBudgetMs: number;
-  retentionDays: number;
-  alertWebhookUrl: string;
-  notifyOnCritical: boolean;
-}

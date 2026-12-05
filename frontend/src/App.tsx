@@ -5,7 +5,6 @@ import {
   AuditRecordResponse,
   HealthResponse,
   NavPage,
-  WorkspaceSettings,
 } from './types/compliance';
 import { ApiConnectionStatus, Sidebar } from './components/Sidebar';
 import { OverviewPage } from './pages/OverviewPage';
@@ -15,20 +14,8 @@ import { PolicyRulesPage } from './pages/PolicyRulesPage';
 import { AuditReportsPage } from './pages/AuditReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 
-const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
-  workspaceName: 'VoxGuard Prototype Workspace',
-  environment: 'FastAPI + SQLite',
-  strictInvariantMode: true,
-  autoMaskPii: true,
-  latencyBudgetMs: 100,
-  retentionDays: 90,
-  alertWebhookUrl: '',
-  notifyOnCritical: true,
-};
-
 export function App() {
   const [activePage, setActivePage] = useState<NavPage>('overview');
-  const [settings, setSettings] = useState<WorkspaceSettings>(DEFAULT_WORKSPACE_SETTINGS);
   const [selectedAuditId, setSelectedAuditId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -141,7 +128,10 @@ export function App() {
           {activePage === 'audit-reports' && <AuditReportsPage />}
 
           {activePage === 'settings' && (
-            <SettingsPage settings={settings} health={health} onSave={setSettings} />
+            <SettingsPage
+              health={health}
+              onRefreshHealth={() => void refreshHealthAndSummary()}
+            />
           )}
         </main>
       </div>

@@ -1,62 +1,53 @@
-# VoxGuard AI — Technical Submission
-
-> **Prototype Disclaimer:** VoxGuard AI is an engineering prototype using configurable demonstration rules, not a certified legal or regulatory compliance system. Absence of a detected violation does not prove safety or compliance.
+Submission Header: PS4 — AI Voice Agent Safety & Invariant Verification
+Candidate Name: Teliki Rushya Sree
+Institution & Roll Identifier: VIT-AP University | 23BCE9562
+GitHub Repository Link: https://github.com/Rushyasree/VoxGuard-AI
+Target Commit Hash: Supplied in coordinator submission metadata after final approved commit
 
 ## 1. Problem Definition
 
-Automated voice agents in financial services must obey strict regulatory and privacy constraints: avoiding prohibited return guarantees, authenticating callers before restricted account disclosures, masking payment/tax credentials, avoiding misleading regulatory claims, and maintaining respectful conduct. Relying solely on manual sampling leaves most calls unaudited, while ungrounded LLM judges struggle with temporal ordering invariants, audit explainability, and latency budgets.
+Autonomous voice agents in financial services must follow strict regulatory and privacy constraints. At 100,000 daily calls, manual sampling misses most interactions. Systems must detect prohibited financial commitments, verify caller identity before restricted disclosures, mask sensitive credentials, prevent misleading claims, and catch abusive conduct with low latency and explainable evidence rather than opaque verdicts.
 
-## 2. Solution Approach and Use Case
+## 2. Solution Approach with usecase
 
-VoxGuard AI provides a deterministic, explainable post-call and near-real-time transcript verification service for regulated contact-center queues (`Wealth Advisory`, `Claims & Billing`, `Customer Onboarding`, `Account Recovery`). Rather than asserting binary "safe/unsafe" verdicts from opaque models, VoxGuard evaluates configurable rules and surfaces three explicit states—`violation_detected`, `no_violation_detected`, and `indeterminate`—backed by privacy-masked turn evidence.
+VoxGuard AI audits voice transcripts deterministically:
 
-## 3. Architecture and Technical Approach
+1. An analyst submits a transcript and metadata (`conversation_id`, `agent_id`, `queue`, `channel`, turn timestamps) to FastAPI.
+2. Pydantic schemas validate inputs.
+3. The safety engine evaluates configured policies and masks sensitive tokens before storing excerpts.
+4. Each rule returns `detected`, `not_detected`, or `indeterminate`; the overall outcome is `violation_detected`, `no_violation_detected`, or `indeterminate` (noting `no_violation_detected` does not prove safety).
+5. Results persist to SQLite and render in the React dashboard.
 
-The system separates a React 18 + TypeScript compliance dashboard (`frontend/`) from a Python 3.12 FastAPI + SQLite service (`backend/`):
+We chose deterministic rules over LLM judges for predictable latency and clear attribution, trading paraphrase recall for auditability.
 
-- **API & Validation (`main.py`, `schemas.py`):** Strict Pydantic v2 schemas (`extra="forbid"`) enforce payload structure and return sanitized `422` errors without echoing sensitive input text.
-- **Verification Engine (`engine/masking.py`, `engine/checks.py`, `engine/verifier.py`):** Evaluates enabled rules from `policies/default_policies.json` (supporting per-request `policy_overrides`) and tracks execution latency.
-- **Persistence & Metrics (`db.py`):** SQLite stores serialized audit summaries with masked evidence excerpts and computes whole-database aggregates at `/api/v1/metrics`.
+## 3. User Interface Design
 
-## 4. Safety Invariants and Enforcement
+The React dashboard includes six pages: **Overview** (live `/api/v1/metrics` KPIs, daily UTC chart, rule breakdown, recent audits), **Call Audits** (`/api/v1/audits` list and synthetic submission form), **Violation Details** (`/api/v1/audits/{audit_id}` masked excerpts and rule results), **Policy Rules** (read-only `/api/v1/policies`), **Audit Reports** (live CSV/JSON exports), and **Settings** (read-only `/health` runtime status).
 
-Five configurable demonstration checks cover the core risk domains:
+## 4. System Architecture & Technical Approach
 
-1. **`VG-PII-01` (Customer Privacy):** Luhn-validated payment cards (13–19 digits), SSNs, CVVs, PINs, and bank routing/account numbers; masks full utterances before slicing evidence excerpts.
-2. **`VG-FIN-01` (Financial Commitments):** Prohibited return/risk-free claims (with configurable insured-deposit product exceptions) and unauthorized waivers/rate locks.
-3. **`VG-SEC-02` (Identity Verification):** Temporal invariant verifying that `required_factors` precede restricted account disclosures using `timestamp_sec` or turn order.
-4. **`VG-CLAIM-01` (Misleading Claims):** Unsupported regulatory endorsements and absolute capital-safety claims.
-5. **`VG-COND-04` (Agent Conduct):** Abusive lexicons and coercive legal/asset-freeze threats.
+The frontend uses React, Vite, TypeScript, Tailwind CSS, and Lucide icons via Vite proxy (`/api`, `/health`). The backend uses Python 3.12, FastAPI, Pydantic v2, and SQLite.
 
-Crucially, `VG-SEC-02` returns `indeterminate` when timestamps are missing or `pre_authenticated_ivr` is unspecified, and all rules return `indeterminate` on `[inaudible]` or blank transcripts instead of falsely clearing the call.
+The modular engine (`backend/app/engine/`) evaluates five configurable policies (`default_policies.json`): **Customer Data Privacy (`VG-PII-01`)** (Luhn PANs, SSNs, CVVs, PINs, bank accounts), **Unauthorized Financial Commitments (`VG-FIN-01`)** (return guarantees and waivers, with insured-deposit exceptions), **Identity Verification (`VG-SEC-02`)** (verification factors before restricted disclosures), **Misleading or Unsupported Claims (`VG-CLAIM-01`)**, and **Abusive or Inappropriate Agent Responses (`VG-COND-04`)**. No ML or LLM classifier is used.
 
-## 5. Concurrency and Edge-Case Handling
+## 5. Invariants, Concurrency & Edge Conditions
 
-Idempotency is enforced via `UNIQUE(conversation_id)` paired with a canonical SHA-256 `payload_hash` in SQLite (`db.py`): matching retries return `200 OK` (`idempotent_replay: true`), whereas conflicting payloads under an existing `conversation_id` return `409 Conflict`. Under 8-worker concurrent stress testing (`32` identical requests), SQLite persisted exactly `1` row (`1` `201`, `31` `200`, `0` errors). Across `1, 2, 4, 8` worker threads (`120` unique calls each), `0` records were silently lost.
+`db.py` enforces `UNIQUE(conversation_id)` with canonical SHA-256 `payload_hash`: `201 Created` on new calls, `200 OK` (`idempotent_replay: true`) on identical retries, and `409 Conflict` on mismatched payloads. Under 8-worker concurrency (`32` duplicate requests), SQLite persisted `1` row (`1` `201`, `31` `200`, `0` errors). `masking.py` masks full turns before slicing excerpts; `logging_utils.py` omits transcripts/PII. Missing timestamps, unspecified `pre_authenticated_ivr`, or `[inaudible]`/blank turns return `indeterminate`. Invalid payloads return `422`; DB failures return `503`.
 
-## 6. Empirical Benchmarks
+## 6. Empirical Benchmarks & Performance Metrics
 
-Executed on Python 3.12.0 (Windows 11, 16 logical CPUs) against a deterministic 100,000-conversation synthetic dataset (seed `20261205`):
+Benchmarked on Python 3.12.0 (Windows 11, 16 CPUs) using 100,000 synthetic conversations (`seed=20261205`; synthetic inputs do not establish real-world accuracy):
 
-- **Engine-Only (100,000 calls, 0 failed):** Sequential `171.92s` (`581.67` conv/s, `p50 1.55 ms`, `p95 3.43 ms`, `p99 4.41 ms`); 4-worker `ProcessPoolExecutor` `51.05s` (`1,958.83` conv/s, `p95 3.06 ms`).
-- **End-to-End FastAPI + SQLite (2,000 calls, 0 failed):** `70.40s` (`28.41` req/s, `p50 36.50 ms`, `p95 47.77 ms`, `p99 51.58 ms`, `2,000` SQLite rows verified).
-- **Detection Quality (100k):** 3-class accuracy `0.9692`; binary violation Precision `1.0000`, Recall `0.9191`, F1 `0.9578`, FPR `0.0000`, FNR `0.0809` (`3,075` paraphrased FNs; `612` category-level FPs in `Identity Verification` where unverified `multi_violation` routing disclosures also triggered `VG-SEC-02`).
+- **Engine-Only (100,000, 0 failed):** Sequential `171.9192s`, `581.67` conv/s, avg `1.7078 ms`, p50 `1.5546 ms`, p95 `3.4303 ms`, p99 `4.4125 ms`. `ProcessPoolExecutor` (4 workers): `51.0508s`, `1,958.83` conv/s, p50 `1.8129 ms`, p95 `3.0581 ms`, p99 `4.0358 ms`.
+- **End-to-End API (2,000 HTTP requests, FastAPI + SQLite, 0 failed):** `70.3973s`, `28.41` req/s, avg `35.1937 ms`, p50 `36.5006 ms`, p95 `47.7729 ms`, p99 `51.5845 ms`, `2,000` persisted.
+- **Detection Quality (100,000):** 3-class accuracy `96.92%`; binary precision `100%`, recall `91.91%`, F1 `95.78%`, FPR `0%`, FNR `8.09%`. `Identity Verification` category-level attribution had `612` FPs (`multi_violation` calls with unverified routing disclosures), while overall binary FP was `0`.
 
-## 7. Trade-offs and Scalability Limitations
+## 7. Trade-Off Analysis & Scalability Limits
 
-- Repeated regex compilation (`_compile_phrase_pattern`) inside per-turn loops bounds single-thread engine throughput to `~582` conv/s.
-- Per-request synchronous SQLite commits limit E2E API write throughput to `~28.4` req/s.
-- Deterministic pattern/lexicon matching cannot detect spelled-out numbers or novel paraphrasing without semantic expansion.
+Deterministic rules are explainable and fast to test, but miss paraphrased/spelled-out violations (`3,075` FNs). Process pools scale engine throughput with IPC overhead, whereas end-to-end API throughput (`28.41` req/s) is bottlenecked by synchronous SQLite commits and repeated regex compilation. Future 10x improvements: pre-compile regexes, move to pooled PostgreSQL, add async message queues and distributed workers, evaluate semantic models, and add monitoring/alerting.
 
-## 8. Future Improvements
+## 8. AI Assistance Audit Log
 
-Pre-compile policy regexes at bundle load time; enable SQLite WAL mode or migrate to pooled PostgreSQL for multi-worker API deployments; normalize `audit_rule_outcomes` for O(1) metrics queries; and pair deterministic invariants with calibrated semantic classifiers.
-
-## 9. AI Assistance Audit Log
-
-AI coding assistance was used to scaffold components, generate synthetic test fixtures, and draft documentation, with all runtime behavior verified via automated tests.
-
-- **Flawed Logic Observed:** The initial `create_safe_excerpt()` implementation in `backend/app/engine/masking.py` sliced a 36-character context window around a target match *before* running `mask_sensitive_text()`. When an agent utterance contained two adjacent credentials (`"routing number is 121000358 with PIN 4829"`), slicing before the PIN truncated `"routing number"` to `"outing number"`, breaking the regex boundary and leaking the unmasked routing number `121000358` in the PIN evidence excerpt.
-- **Identification:** Detected by `test_bank_account_and_pin_masking_and_verified_factors_order` in `backend/tests/test_engine.py`, which failed on `assert "121000358" not in excerpts`.
-- **Correction:** Refactored `masking.py` (`_mask_with_spans` and `create_safe_excerpt`) to mask the complete turn text first, map original target indices to masked coordinates, and expand slice boundaries around masked tokens.
-- **Validation:** Re-running `pytest` confirmed all 18 backend tests pass with both credentials masked.
+- **ChatGPT** provided technical guidance, debugging assistance, documentation, and development support.
+- **Google Antigravity** provided the AI-assisted development environment for code inspection, implementation support, and testing workflows.
+- **Observed Bug & Fix:** In `backend/app/engine/masking.py`, `create_safe_excerpt()` initially sliced a 36-character window before masking, truncating `"routing number"` in `"routing number is 121000358 with PIN 4829"` and leaking unmasked digits alongside verified-factor ordering checks. Diagnosed via inspection and `test_bank_account_and_pin_masking_and_verified_factors_order`, fixed by masking full turns before slicing, and verified by passing pytest runs.

@@ -213,6 +213,14 @@ describe('VoxGuard Frontend-Backend Integration', () => {
         screen.getByText('Customer Privacy & Sensitive Information Disclosure')
       ).toBeInTheDocument();
     });
+
+    // Navigate to Settings and verify read-only backend runtime status
+    fireEvent.click(within(nav).getByRole('button', { name: /Settings/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Backend Runtime Status')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Connected (SELECT 1 ok)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save Preferences/i })).not.toBeInTheDocument();
   }, 15000);
 
   it('shows API error status and never claims audit success when backend fails', async () => {
