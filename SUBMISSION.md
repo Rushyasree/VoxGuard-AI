@@ -2,7 +2,7 @@ Submission Header: PS4 — AI Voice Agent Safety & Invariant Verification
 Candidate Name: Teliki Rushya Sree
 Institution & Roll Identifier: VIT-AP University | 23BCE9562
 GitHub Repository Link: https://github.com/Rushyasree/VoxGuard-AI
-Target Commit Hash: Supplied in coordinator submission metadata after final approved commit
+Target Commit Hash: 1dbd8be1f7304037f25e510c20493cd965296f85
 
 ## 1. Problem Definition
 
