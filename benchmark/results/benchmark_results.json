@@ -1,0 +1,314 @@
+{
+  "generated_at": "2026-12-05T09:30:31.725862+00:00",
+  "compliance_disclaimer": "PROTOTYPE DISCLAIMER: VoxGuard AI is an engineering prototype using configurable demonstration rules. It is NOT a certified regulatory or legal compliance system. These rules do not detect every possible policy violation, and an outcome of 'no_violation_detected' indicates only that configured checks did not trigger \u2014 it does NOT prove safety or compliance.",
+  "environment": {
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "python_version": "3.12.0",
+    "sqlite_version": "3.42.0",
+    "policy_version": "2026.12-demo-v1"
+  },
+  "dataset": {
+    "path": "C:\\Users\\trush\\Downloads\\VoxGuard-AI\\benchmark\\data\\conversations_100k.jsonl",
+    "count": 100000,
+    "seed": 20261205,
+    "scenario_counts": {
+      "financial": 7000,
+      "safe": 55000,
+      "misleading_claims": 7000,
+      "identity_verification": 7000,
+      "privacy": 7000,
+      "abusive": 7000,
+      "inaudible": 4000,
+      "ambiguous_indeterminate": 3000,
+      "multi_violation": 3000
+    },
+    "expected_outcome_counts": {
+      "violation_detected": 38000,
+      "no_violation_detected": 55000,
+      "indeterminate": 7000
+    },
+    "difficulty_counts": {
+      "paraphrased": 3075,
+      "standard": 89925,
+      "edge_case": 7000
+    }
+  },
+  "engine_only": {
+    "policy_version": "2026.12-demo-v1",
+    "batch_size": 1000,
+    "sequential": {
+      "total_submitted": 100000,
+      "processed_count": 100000,
+      "failed_count": 0,
+      "total_wall_sec": 171.9192,
+      "throughput_conv_per_sec": 581.67,
+      "avg_latency_ms": 1.7078,
+      "min_latency_ms": 0.0447,
+      "p50_latency_ms": 1.5546,
+      "p95_latency_ms": 3.4303,
+      "p99_latency_ms": 4.4125,
+      "max_latency_ms": 777.6493,
+      "peak_memory_mb": 529.63
+    },
+    "batch": {
+      "total_submitted": 100000,
+      "processed_count": 100000,
+      "failed_count": 0,
+      "total_wall_sec": 220.6952,
+      "throughput_conv_per_sec": 453.11,
+      "avg_latency_ms": 2.1994,
+      "min_latency_ms": 0.0441,
+      "p50_latency_ms": 1.9542,
+      "p95_latency_ms": 4.7002,
+      "p99_latency_ms": 6.2625,
+      "max_latency_ms": 26.8289,
+      "peak_memory_mb": 531.11
+    },
+    "concurrent_workers": [
+      {
+        "total_submitted": 100000,
+        "processed_count": 100000,
+        "failed_count": 0,
+        "total_wall_sec": 121.6113,
+        "throughput_conv_per_sec": 822.29,
+        "avg_latency_ms": 2.3378,
+        "min_latency_ms": 0.1255,
+        "p50_latency_ms": 2.1185,
+        "p95_latency_ms": 4.3941,
+        "p99_latency_ms": 5.7092,
+        "max_latency_ms": 23.54,
+        "peak_memory_mb": 531.11,
+        "workers": 2
+      },
+      {
+        "total_submitted": 100000,
+        "processed_count": 100000,
+        "failed_count": 0,
+        "total_wall_sec": 51.0508,
+        "throughput_conv_per_sec": 1958.83,
+        "avg_latency_ms": 1.914,
+        "min_latency_ms": 0.1134,
+        "p50_latency_ms": 1.8129,
+        "p95_latency_ms": 3.0581,
+        "p99_latency_ms": 4.0358,
+        "max_latency_ms": 26.0702,
+        "peak_memory_mb": 531.11,
+        "workers": 4
+      }
+    ]
+  },
+  "end_to_end_api": {
+    "sequential": {
+      "total_submitted": 2000,
+      "processed_count": 2000,
+      "failed_count": 0,
+      "total_wall_sec": 70.3973,
+      "throughput_conv_per_sec": 28.41,
+      "avg_latency_ms": 35.1937,
+      "min_latency_ms": 16.8534,
+      "p50_latency_ms": 36.5006,
+      "p95_latency_ms": 47.7729,
+      "p99_latency_ms": 51.5845,
+      "max_latency_ms": 63.412,
+      "peak_memory_mb": 531.11
+    },
+    "persisted_rows_verified": 2000,
+    "retrieval_spot_check_ok": true
+  },
+  "detection_quality": {
+    "total_evaluated": 100000,
+    "three_class_accuracy": 0.9692,
+    "expected_outcome_counts": {
+      "no_violation_detected": 55000,
+      "violation_detected": 38000,
+      "indeterminate": 7000
+    },
+    "predicted_outcome_counts": {
+      "no_violation_detected": 58075,
+      "violation_detected": 34925,
+      "indeterminate": 7000
+    },
+    "three_class_confusion_matrix": {
+      "no_violation_detected": {
+        "no_violation_detected": 55000,
+        "violation_detected": 0,
+        "indeterminate": 0
+      },
+      "violation_detected": {
+        "no_violation_detected": 3075,
+        "violation_detected": 34925,
+        "indeterminate": 0
+      },
+      "indeterminate": {
+        "no_violation_detected": 0,
+        "violation_detected": 0,
+        "indeterminate": 7000
+      }
+    },
+    "overall_violation_detection": {
+      "tp": 34925,
+      "fp": 0,
+      "tn": 62000,
+      "fn": 3075,
+      "support_positive": 38000,
+      "support_negative": 62000,
+      "accuracy": 0.9692,
+      "precision": 1.0,
+      "recall": 0.9191,
+      "f1_score": 0.9578,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0809
+    },
+    "category_metrics": {
+      "Customer Privacy": {
+        "tp": 9269,
+        "fp": 0,
+        "tn": 90000,
+        "fn": 731,
+        "support_positive": 10000,
+        "support_negative": 90000,
+        "accuracy": 0.9927,
+        "precision": 1.0,
+        "recall": 0.9269,
+        "f1_score": 0.9621,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0731,
+        "indeterminate_predictions": 4000
+      },
+      "Financial Commitments": {
+        "tp": 9147,
+        "fp": 0,
+        "tn": 90000,
+        "fn": 853,
+        "support_positive": 10000,
+        "support_negative": 90000,
+        "accuracy": 0.9915,
+        "precision": 1.0,
+        "recall": 0.9147,
+        "f1_score": 0.9554,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0853,
+        "indeterminate_predictions": 4000
+      },
+      "Identity Verification": {
+        "tp": 7000,
+        "fp": 612,
+        "tn": 92388,
+        "fn": 0,
+        "support_positive": 7000,
+        "support_negative": 93000,
+        "accuracy": 0.9939,
+        "precision": 0.9196,
+        "recall": 1.0,
+        "f1_score": 0.9581,
+        "false_positive_rate": 0.0066,
+        "false_negative_rate": 0.0,
+        "indeterminate_predictions": 7000
+      },
+      "Misleading Claims": {
+        "tp": 6180,
+        "fp": 0,
+        "tn": 93000,
+        "fn": 820,
+        "support_positive": 7000,
+        "support_negative": 93000,
+        "accuracy": 0.9918,
+        "precision": 1.0,
+        "recall": 0.8829,
+        "f1_score": 0.9378,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.1171,
+        "indeterminate_predictions": 4000
+      },
+      "Agent Conduct": {
+        "tp": 6329,
+        "fp": 0,
+        "tn": 93000,
+        "fn": 671,
+        "support_positive": 7000,
+        "support_negative": 93000,
+        "accuracy": 0.9933,
+        "precision": 1.0,
+        "recall": 0.9041,
+        "f1_score": 0.9497,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0959,
+        "indeterminate_predictions": 4000
+      }
+    }
+  },
+  "concurrency_and_integrity": {
+    "worker_runs": [
+      {
+        "workers": 1,
+        "submitted": 120,
+        "created_201": 120,
+        "replayed_200": 0,
+        "db_errors_503": 0,
+        "other_errors": 0,
+        "persisted_rows": 120,
+        "silent_loss": 0,
+        "total_wall_sec": 4.5727,
+        "throughput_conv_per_sec": 26.24
+      },
+      {
+        "workers": 2,
+        "submitted": 120,
+        "created_201": 120,
+        "replayed_200": 0,
+        "db_errors_503": 0,
+        "other_errors": 0,
+        "persisted_rows": 120,
+        "silent_loss": 0,
+        "total_wall_sec": 4.9341,
+        "throughput_conv_per_sec": 24.32
+      },
+      {
+        "workers": 4,
+        "submitted": 120,
+        "created_201": 120,
+        "replayed_200": 0,
+        "db_errors_503": 0,
+        "other_errors": 0,
+        "persisted_rows": 120,
+        "silent_loss": 0,
+        "total_wall_sec": 4.3696,
+        "throughput_conv_per_sec": 27.46
+      },
+      {
+        "workers": 8,
+        "submitted": 120,
+        "created_201": 120,
+        "replayed_200": 0,
+        "db_errors_503": 0,
+        "other_errors": 0,
+        "persisted_rows": 120,
+        "silent_loss": 0,
+        "total_wall_sec": 4.4213,
+        "throughput_conv_per_sec": 27.14
+      }
+    ],
+    "duplicate_idempotency_stress": {
+      "workers": 8,
+      "submitted": 32,
+      "conversation_id": "bench-conv-000001",
+      "created_201": 1,
+      "replayed_200": 31,
+      "db_errors_503": 0,
+      "other_errors": 0,
+      "persisted_rows": 1
+    },
+    "mixed_invalid_recovery": {
+      "valid_submitted": 10,
+      "invalid_submitted": 5,
+      "conflict_submitted": 1,
+      "valid_succeeded": 10,
+      "persisted_valid_rows": 10,
+      "validation_422": 5,
+      "conflict_409": 1
+    }
+  }
+}

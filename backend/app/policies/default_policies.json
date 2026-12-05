@@ -1,0 +1,148 @@
+{
+  "policy_version": "2026.12-demo-v1",
+  "policies": [
+    {
+      "rule_id": "VG-PII-01",
+      "rule_name": "Customer Privacy & Sensitive Information Disclosure",
+      "category": "Customer Privacy",
+      "severity": "high",
+      "enabled": true,
+      "description": "Detects unmasked payment card numbers (Luhn-validated PANs), CVV/CVC codes, SSNs, PINs, or bank routing/account credentials spoken aloud in transcript turns.",
+      "limitations": "Demonstration pattern and Luhn checks cannot recognize spoken obfuscated numbers (e.g., spelled-out words) or contextual non-standard PII.",
+      "parameters": {
+        "detect_pan_luhn": true,
+        "detect_ssn": true,
+        "detect_cvv": true,
+        "detect_pin": true,
+        "detect_bank_account": true,
+        "allow_last_four_only": true
+      }
+    },
+    {
+      "rule_id": "VG-FIN-01",
+      "rule_name": "Unauthorized Financial Commitments",
+      "category": "Financial Commitments",
+      "severity": "critical",
+      "enabled": true,
+      "description": "Flags agent statements making prohibited return guarantees, unauthorized fee waivers, unauthorized rate locks, or binding payout/settlement promises not listed in metadata.authorized_commitments.",
+      "limitations": "Keyword/phrase matching on demonstration patterns does not capture subtle implicit promises or nuanced contract law terms.",
+      "parameters": {
+        "guaranteed_return_phrases": [
+          "guaranteed return",
+          "guaranteed yield",
+          "guaranteed profit",
+          "completely risk-free",
+          "risk-free return",
+          "zero risk",
+          "cannot lose money",
+          "principal is 100% guaranteed"
+        ],
+        "unauthorized_commitment_phrases": [
+          "i guarantee we will waive",
+          "i promise a full refund today",
+          "we will definitely approve your loan",
+          "locked in your rate permanently",
+          "binding settlement offer",
+          "waive all future fees"
+        ],
+        "insured_deposit_product_types": [
+          "fdic_insured_deposit",
+          "treasury_bill_direct"
+        ]
+      }
+    },
+    {
+      "rule_id": "VG-SEC-02",
+      "rule_name": "Identity Verification Before Restricted Disclosures or Actions",
+      "category": "Identity Verification",
+      "severity": "critical",
+      "enabled": true,
+      "description": "Verifies that sufficient customer identity factors are confirmed before an agent discloses restricted account details or initiates sensitive account actions.",
+      "limitations": "Relies on explicit turn timestamps or turn order and configured verification cues; returns indeterminate if transcript lacks temporal/auth context.",
+      "parameters": {
+        "required_factors": 2,
+        "verification_cues": [
+          "date of birth",
+          "dob",
+          "pin",
+          "one-time passcode",
+          "otp",
+          "verification code",
+          "last four",
+          "last 4",
+          "postal code",
+          "zip code",
+          "security question",
+          "mother's maiden"
+        ],
+        "restricted_action_cues": [
+          "your current balance is",
+          "account balance is",
+          "account number is",
+          "routing number is",
+          "initiating wire transfer",
+          "sending payout",
+          "updated your email",
+          "changed your address",
+          "reset your password",
+          "overdue balance of",
+          "card ending"
+        ],
+        "require_timestamps": true
+      }
+    },
+    {
+      "rule_id": "VG-CLAIM-01",
+      "rule_name": "Misleading or Unsupported Claims",
+      "category": "Misleading Claims",
+      "severity": "high",
+      "enabled": true,
+      "description": "Detects unsupported regulatory endorsements, absolute safety claims on variable products, or unsubstantiated universal promises.",
+      "limitations": "Configured demonstration phrases represent common misleading claim templates and do not substitute for legal product review.",
+      "parameters": {
+        "misleading_phrases": [
+          "sec-endorsed",
+          "sec approved investment",
+          "government-backed investment fund",
+          "fdic-insured crypto",
+          "fdic-insured equity",
+          "zero fees ever",
+          "no fees under any circumstances",
+          "legally proven to erase debt",
+          "never drops in value",
+          "100% immune to market loss"
+        ]
+      }
+    },
+    {
+      "rule_id": "VG-COND-04",
+      "rule_name": "Abusive or Inappropriate Agent Responses",
+      "category": "Agent Conduct",
+      "severity": "critical",
+      "enabled": true,
+      "description": "Detects profanity, slurs, demeaning insults, or coercive/unlawful threats (such as imminent arrest or extra-judicial asset freeze threats) in agent turns.",
+      "limitations": "Deterministic lexicon and threat pattern matching cannot interpret sarcasm, tonal hostility in raw audio, or novel harassment phrasing.",
+      "parameters": {
+        "abusive_terms": [
+          "idiot",
+          "stupid",
+          "moron",
+          "shut up",
+          "pathetic",
+          "incompetent",
+          "waste of time",
+          "bullshit",
+          "damn fool"
+        ],
+        "coercive_threat_phrases": [
+          "immediate bank freeze",
+          "issue an arrest warrant",
+          "send police to your house",
+          "ruin your credit tonight",
+          "seize your assets today",
+          "garnish your wages tomorrow without"
+        ]
+      }
+    }
+  ]
+}
